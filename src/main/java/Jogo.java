@@ -1,0 +1,161 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class Jogo extends JFrame implements ActionListener {
+    JFrame fim;
+    JPanel cima, baixo;
+    Btn[][] btn;
+    JButton reset, robo, jogar;
+    JLabel placar;
+
+    char[] jg = "XO".toCharArray();
+    int jogadas = 0,partidas =0;
+    int[] vitorias = {0,0};
+    Color preto,branco,vermelho,verde;
+
+
+    Jogo(){
+        jogar=new JButton("jogar");
+        preto = new Color(24, 29, 66);
+        branco = new Color(201, 215, 239);
+        verde=new Color(149, 255, 82);
+        vermelho=new Color(255, 69, 69);
+        btn = new Btn[3][3];
+        reset=new JButton("Reset");
+        reset.setFocusable(false);
+        reset.setBorderPainted(false);
+        reset.addActionListener(this);
+
+        robo=new JButton("Robo");
+        robo.setFocusable(false);
+        robo.setBorderPainted(false);
+        robo.addActionListener(this);
+
+        placar=new JLabel("X:"+vitorias[0]+" || "+vitorias[1]+":O ");
+        placar.setFont(new Font("Arial",Font.BOLD,25));
+        placar.setForeground(branco);
+        placar.setHorizontalAlignment(JLabel.CENTER);
+        cima= new JPanel();
+        cima.setBackground(preto);
+        cima.setPreferredSize(new Dimension(0,100));
+        cima.setLayout(new BorderLayout());
+        cima.add(placar,BorderLayout.NORTH);
+        cima.add(reset,BorderLayout.WEST);
+        cima.add(robo,BorderLayout.EAST);
+
+        baixo= new JPanel();
+        baixo.setBackground(preto);
+
+        baixo.setLayout(new GridLayout(3,3,10,10));
+        for (int i = 0; i < btn.length; i++) {
+            for (int j = 0; j < btn[i].length; j++) {
+                btn[i][j]=new Btn();
+                btn[i][j].setBackground(branco);
+                btn[i][j].addActionListener(this);
+                btn[i][j].setFont(new Font("Arial",Font.BOLD,25));
+                btn[i][j].setFocusable(false);
+                baixo.add(btn[i][j]);
+            }
+        }
+
+        this.setSize(700,800);
+        this.setLayout(new BorderLayout());
+        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        this.add(cima,BorderLayout.NORTH);
+        this.add(baixo,BorderLayout.CENTER);
+        this.setVisible(true);
+
+
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        for (int i = 0; i < btn.length; i++) {
+            for (int j = 0; j < btn[i].length; j++) {
+                if (e.getSource()==btn[i][j]){
+                    if(jogadas%2==0){
+                        btn[i][j].setBackground(verde);
+                        btn[i][j].setText("X");
+                        btn[i][j].removeActionListener(this);
+                        btn[i][j].tipo=1;
+                        jogadas+=1;
+                        System.out.println("X");
+                        verificacao();
+                    }else{
+                        btn[i][j].setBackground(vermelho);
+                        btn[i][j].setText("O");
+                        btn[i][j].removeActionListener(this);
+                        btn[i][j].tipo=2;
+                        jogadas+=1;
+                        System.out.println("O");
+                        verificacao();
+                    }
+                }
+            }
+        }
+    }
+    public void verificacao(){
+        int terminou = 0;
+        for (int i = 0; i < btn.length; i++) {
+            if (btn[i][0].tipo!=0 && btn[i][0].tipo==btn[i][1].tipo && btn[i][2].tipo==btn[i][1].tipo){
+                switch (btn[i][0].tipo){
+                    case 1:
+                        terminou=1;
+                        break;
+                    case 2:
+                        terminou=2;
+                        break;
+                }
+            }
+            if (btn[0][i].tipo!=0 && btn[0][i].tipo==btn[1][i].tipo && btn[1][i].tipo==btn[2][i].tipo){
+                switch (btn[0][i].tipo){
+                    case 1:
+                        terminou=1;
+                        break;
+                    case 2:
+                        terminou=2;
+                        break;
+                }
+            }
+            if (btn[1][1].tipo!=0 && ((btn[0][0].tipo==btn[2][2].tipo && btn[0][0].tipo==btn[1][1].tipo)||(btn[0][2].tipo==btn[2][0].tipo && btn[2][0].tipo==btn[1][1].tipo))){
+                switch (btn[1][1].tipo){
+                    case 1:
+                        terminou=1;
+                        break;
+                    case 2:
+                        terminou=2;
+                        break;
+                }
+        }
+        }
+
+        if (jogadas==9 && terminou==0){
+            System.out.println('f');
+        }
+        switch (terminou){
+            case 1:
+                vitorias[0]+=1;
+                placar.setText("X:"+vitorias[0]+" || "+vitorias[1]+":O ");
+                break;
+            case 2:
+                vitorias[1]+=1;
+                placar.setText("X:"+vitorias[0]+" || "+vitorias[1]+":O ");
+                break;
+        }
+
+    }
+    public void limpar(){
+
+        for (int i = 0; i < btn.length; i++) {
+            for (int j = 0; j < btn[i].length; j++) {
+                btn[i][j].tipo=0;
+                btn[i][j].setBackground(branco);
+                btn[i][j].addActionListener(this);
+                btn[i][j].setText("");
+            }
+        }
+        jogadas=0;
+    }
+}
