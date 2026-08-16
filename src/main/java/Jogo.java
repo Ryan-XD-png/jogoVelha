@@ -3,21 +3,23 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+
 public class Jogo extends JFrame implements ActionListener {
     JFrame fim;
     JPanel cima, baixo;
     Btn[][] btn;
-    JButton reset, robo, jogar;
-    JLabel placar;
+    JButton reset, jogar;
+    JLabel placar,finalizar,quem;
 
-    char[] jg = "XO".toCharArray();
-    int jogadas = 0,partidas =0;
+    int jogadas = 0;
     int[] vitorias = {0,0};
     Color preto,branco,vermelho,verde;
 
 
     Jogo(){
         jogar=new JButton("jogar");
+        jogar.setFocusable(false);
+        jogar.addActionListener(this);
         preto = new Color(24, 29, 66);
         branco = new Color(201, 215, 239);
         verde=new Color(149, 255, 82);
@@ -28,11 +30,10 @@ public class Jogo extends JFrame implements ActionListener {
         reset.setBorderPainted(false);
         reset.addActionListener(this);
 
-        robo=new JButton("Robo");
-        robo.setFocusable(false);
-        robo.setBorderPainted(false);
-        robo.addActionListener(this);
-
+        quem= new JLabel("X");
+        quem.setFont(new Font("Arial",Font.BOLD,25));
+        quem.setForeground(branco);
+        quem.setHorizontalAlignment(JLabel.CENTER);
         placar=new JLabel("X:"+vitorias[0]+" || "+vitorias[1]+":O ");
         placar.setFont(new Font("Arial",Font.BOLD,25));
         placar.setForeground(branco);
@@ -41,9 +42,10 @@ public class Jogo extends JFrame implements ActionListener {
         cima.setBackground(preto);
         cima.setPreferredSize(new Dimension(0,100));
         cima.setLayout(new BorderLayout());
-        cima.add(placar,BorderLayout.NORTH);
+        cima.add(placar,BorderLayout.CENTER);
         cima.add(reset,BorderLayout.WEST);
-        cima.add(robo,BorderLayout.EAST);
+        cima.add(quem,BorderLayout.EAST);
+
 
         baixo= new JPanel();
         baixo.setBackground(preto);
@@ -65,6 +67,8 @@ public class Jogo extends JFrame implements ActionListener {
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.add(cima,BorderLayout.NORTH);
         this.add(baixo,BorderLayout.CENTER);
+        this.setLocationRelativeTo(null);
+        this.setResizable(false);
         this.setVisible(true);
 
 
@@ -72,6 +76,19 @@ public class Jogo extends JFrame implements ActionListener {
 
     @Override
     public void actionPerformed(ActionEvent e) {
+
+        if (e.getSource()==jogar){
+            fim.dispose();
+            limpar();
+        }
+        if (e.getSource()==reset){
+            if (jogadas==0){
+                vitorias[1]=0;
+                vitorias[0]=0;
+                placar.setText("X:"+vitorias[0]+" || "+vitorias[1]+":O ");
+            }
+            limpar();
+        }
         for (int i = 0; i < btn.length; i++) {
             for (int j = 0; j < btn[i].length; j++) {
                 if (e.getSource()==btn[i][j]){
@@ -82,6 +99,7 @@ public class Jogo extends JFrame implements ActionListener {
                         btn[i][j].tipo=1;
                         jogadas+=1;
                         System.out.println("X");
+                        quem.setText("O");
                         verificacao();
                     }else{
                         btn[i][j].setBackground(vermelho);
@@ -90,6 +108,7 @@ public class Jogo extends JFrame implements ActionListener {
                         btn[i][j].tipo=2;
                         jogadas+=1;
                         System.out.println("O");
+                        quem.setText("X");
                         verificacao();
                     }
                 }
@@ -132,16 +151,25 @@ public class Jogo extends JFrame implements ActionListener {
         }
 
         if (jogadas==9 && terminou==0){
-            System.out.println('f');
+
+        }
+        if (terminou!=0){
+            for (int i = 0; i < btn.length; i++) {
+                for (int j = 0; j <btn[i].length; j++) {
+                    btn[i][j].removeActionListener(this);
+                }
+            }
         }
         switch (terminou){
             case 1:
                 vitorias[0]+=1;
                 placar.setText("X:"+vitorias[0]+" || "+vitorias[1]+":O ");
+                criar("X",false);
                 break;
             case 2:
                 vitorias[1]+=1;
                 placar.setText("X:"+vitorias[0]+" || "+vitorias[1]+":O ");
+                criar("O",false);
                 break;
         }
 
@@ -156,6 +184,31 @@ public class Jogo extends JFrame implements ActionListener {
                 btn[i][j].setText("");
             }
         }
+        quem.setText("X");
         jogadas=0;
+    }
+    public void criar(String ganhou,boolean empate){
+        finalizar=new JLabel();
+        finalizar.setHorizontalAlignment(JLabel.CENTER);
+        if (empate){
+            finalizar.setText("Empate");
+        }else {
+            finalizar.setText(ganhou+" Ganhou");
+        }
+        fim = new JFrame();
+
+        JPanel painel = new JPanel();
+        painel.setLayout(new GridLayout(2, 1));
+
+        painel.add(finalizar);
+        painel.add(jogar);
+
+        fim.add(painel);
+        fim.pack();
+        fim.setLocationRelativeTo(null);
+        fim.setResizable(false);
+        fim.setVisible(true);
+        fim.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
     }
 }
